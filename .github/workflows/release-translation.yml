@@ -7,15 +7,6 @@ on:
         description: 标签
         required: true
         type: string
-      title:
-        description: 标题
-        required: true
-        type: string
-      note:
-        description: 说明
-        required: false
-        default: ''
-        type: string
 
 permissions:
   contents: write
@@ -26,8 +17,6 @@ jobs:
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.target }}
 
       - name: 检查标签
         env:
@@ -38,43 +27,85 @@ jobs:
             exit 1
           fi
 
-      - name: 安装 gettext
-        run: sudo apt-get update && sudo apt-get install -y gettext
+      - name: 安装依赖
+        run: sudo apt-get update && sudo apt-get install -y gettext zip
 
       - name: 打包翻译
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           mkdir -p dist
+
+          all_hashes=$(mktemp)
+          latest_by_id=$(mktemp)
+
+          gh release list --limit 100 --json tagName -q '.[].tagName' | while read -r t; do
+            [ -n "$t" ] || continue
+            d="$(mktemp -d)"
+            gh release download "$t" --pattern 'hashes.txt' --dir "$d" 2>/dev/null || true
+            if [ -f "$d/hashes.txt" ]; then
+              while read -r id h; do
+                [ -n "$id" ] || continue
+                echo "${t} ${id} ${h}" >> "$all_hashes"
+              done < "$d/hashes.txt"
+            fi
+            rm -rf "$d"
+          done
+
+          sort -k2,2 -k1,1Vr "$all_hashes" | awk '!seen[$2]++ {print $2" "$1" "$3}' > "$latest_by_id"
+
+          new_hash_file="dist/hashes.txt"
+          : > "$new_hash_file"
+          changed_list="$(mktemp)"
+          unchanged_list="$(mktemp)"
+
           for po in translate/*/zh_CN.po; do
             [ -f "$po" ] || continue
             id="$(basename "$(dirname "$po")")"
-            tmp="$(mktemp -d)"
-            mkdir -p "$tmp/contents/locale/zh_CN/LC_MESSAGES"
-            msgfmt -c -o "$tmp/contents/locale/zh_CN/LC_MESSAGES/${id}.mo" "$po"
-            (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" contents)
-            rm -rf "$tmp"
-          done
-          ls -l dist
+            h=$(sha256sum "$po" | awk '{print $1}')
+            echo "${id} ${h}" >> "$new_hash_file"
 
-      - name: 生成说明
-        run: |
+            old_line=$(grep "^${id} " "$latest_by_id" 2>/dev/null || true)
+            old_h=$(echo "$old_line" | awk '{print $3}')
+
+            if [ "$h" != "$old_h" ]; then
+              echo "- ${id}" >> "$changed_list"
+              tmp="$(mktemp -d)"
+              mkdir -p "$tmp/contents/locale/zh_CN/LC_MESSAGES"
+              msgfmt -c -o "$tmp/contents/locale/zh_CN/LC_MESSAGES/${id}.mo" "$po"
+              (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" contents)
+              rm -rf "$tmp"
+            else
+              echo "- <mark>${id}</mark>" >> "$unchanged_list"
+            fi
+          done
+
           {
-            if [ -n "${{ inputs.note }}" ]; then
-              echo "- ${{ inputs.note }}"
+            if [ -s "RELEASE_NOTES.md" ]; then
+              cat RELEASE_NOTES.md
               echo
             fi
-            echo "包含插件："
-            for f in dist/*.zip; do
-              echo "- $(basename "$f" .zip)"
-            done
+            if [ -s "$changed_list" ] || [ -s "$unchanged_list" ]; then
+              cat "$changed_list" "$unchanged_list"
+            fi
           } > release-notes.md
           cat release-notes.md
+
+          if ! ls dist/*.zip >/dev/null 2>&1; then
+            echo "没有需要更新的翻译包"
+          fi
 
       - name: 创建发行版
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ inputs.tag }}" dist/*.zip \
-            --title "${{ inputs.title }}" \
-            --notes-file release-notes.md \
-            --target "${{ inputs.target }}"
+          if ls dist/*.zip >/dev/null 2>&1; then
+            gh release create "${{ inputs.tag }}" dist/*.zip dist/hashes.txt \
+              --title "${{ inputs.tag }}" \
+              --notes-file release-notes.md
+          else
+            gh release create "${{ inputs.tag }}" dist/hashes.txt \
+              --title "${{ inputs.tag }}" \
+              --notes-file release-notes.md
+          fi
