@@ -16,11 +16,6 @@ on:
         required: false
         default: ''
         type: string
-      target:
-        description: 目标
-        required: true
-        default: 'main'
-        type: string
 
 permissions:
   contents: write
