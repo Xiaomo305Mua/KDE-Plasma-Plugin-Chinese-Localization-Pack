@@ -85,9 +85,9 @@ jobs:
                 fi
               done
               tmp="$(mktemp -d)"
-              mkdir -p "$tmp/${id}/contents/locale/zh_CN/LC_MESSAGES"
-              msgfmt -c -o "$tmp/${id}/contents/locale/zh_CN/LC_MESSAGES/${prefix}${id}.mo" "$po"
-              (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" "${id}")
+              mkdir -p "$tmp/contents/locale/zh_CN/LC_MESSAGES"
+              msgfmt -c -o "$tmp/contents/locale/zh_CN/LC_MESSAGES/${prefix}${id}.mo" "$po"
+              (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" contents)
               rm -rf "$tmp"
             else
               echo "- <mark>${id}</mark>" >> "$unchanged_list"
@@ -96,10 +96,14 @@ jobs:
 
           {
             if [ -s "RELEASE_NOTES.md" ]; then
+              echo "## 说明"
+              echo
               cat RELEASE_NOTES.md
               echo
             fi
             if [ -s "$changed_list" ] || [ -s "$unchanged_list" ]; then
+              echo "## 列表"
+              echo
               cat "$changed_list" "$unchanged_list"
             fi
           } > release-notes.md
