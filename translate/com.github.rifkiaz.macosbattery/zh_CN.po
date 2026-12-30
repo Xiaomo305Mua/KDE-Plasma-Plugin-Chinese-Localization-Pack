@@ -1,0 +1,89 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: com.github.rifkiaz.macosbattery\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Percentage:"
+msgstr "百分比："
+
+msgid "Hidden"
+msgstr "隐藏"
+
+msgid "Left of the battery"
+msgstr "电池左侧"
+
+msgid "Inside the battery"
+msgstr "电池内部"
+
+msgid "Right of the battery"
+msgstr "电池右侧"
+
+msgid "Percentage text size:"
+msgstr "百分比文字大小："
+
+msgid "Battery height:"
+msgstr "电池高度："
+
+msgid "Battery width:"
+msgstr "电池宽度："
+
+msgid "%1% of height"
+msgstr "高度的 %1%"
+
+msgid "Reset size"
+msgstr "重置大小"
+
+msgid "Colors:"
+msgstr "颜色："
+
+msgid "Green while charging, red when low"
+msgstr "充电时绿色，电量低时红色"
+
+msgid "Low battery level:"
+msgstr "低电量阈值："
+
+msgid "Popup:"
+msgstr "弹窗："
+
+msgid "Show connected devices (mouse, keyboard, …)"
+msgstr "显示已连接设备（鼠标、键盘……）"
+
+msgid "%1%"
+msgstr "%1%"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "No battery found"
+msgstr "未找到电池"
+
+msgid "Fully charged"
+msgstr "已充满"
+
+msgid "Charging, %1 until full"
+msgstr "充电中，%1 后充满"
+
+msgid "Charging"
+msgstr "充电中"
+
+msgid "Plugged in, not charging"
+msgstr "已接通电源，未充电"
+
+msgid "%1 remaining"
+msgstr "剩余 %1"
+
+msgid "On battery"
+msgstr "使用电池"
+
+msgid "Power Adapter"
+msgstr "电源适配器"
+
+msgid "Battery: %1%"
+msgstr "电池：%1%"
