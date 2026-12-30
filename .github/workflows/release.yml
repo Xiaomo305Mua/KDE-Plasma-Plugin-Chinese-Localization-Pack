@@ -1,4 +1,4 @@
-name: 创建发行版（翻译包）
+name: 创建发行版
 
 on:
   workflow_dispatch:
