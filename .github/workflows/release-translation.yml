@@ -94,11 +94,12 @@ jobs:
             fi
           done
 
+          notes_content="$(sed '/^[[:space:]]*$/d' RELEASE_NOTES.md 2>/dev/null || true)"
           {
-            if [ -s "RELEASE_NOTES.md" ]; then
+            if [ -n "$notes_content" ]; then
               echo "## 说明"
               echo
-              cat RELEASE_NOTES.md
+              echo "$notes_content"
               echo
             fi
             if [ -s "$changed_list" ] || [ -s "$unchanged_list" ]; then
