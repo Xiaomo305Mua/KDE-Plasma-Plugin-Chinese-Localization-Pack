@@ -35,6 +35,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
+
+          mapfile -t dirs < <(for d in translate translate_contrib; do
+            [ -d "$d" ] && find "$d" -mindepth 1 -maxdepth 1 -type d
+          done)
+
+          if [ "${#dirs[@]}" -eq 0 ]; then
+            echo "没有找到任何翻译目录"
+            exit 1
+          fi
+
           mkdir -p dist
 
           all_hashes=$(mktemp)
@@ -60,10 +70,19 @@ jobs:
           changed_list="$(mktemp)"
           unchanged_list="$(mktemp)"
 
-          for po in translate/*/zh_CN.po; do
+          declare -A seen_ids=()
+
+          for dir in "${dirs[@]}"; do
+            po="$dir/zh_CN.po"
             [ -f "$po" ] || continue
-            dir="$(dirname "$po")"
             id="$(basename "$dir")"
+
+            if [ -n "${seen_ids[$id]}" ]; then
+              echo "跳过重复投稿: $dir ($id)"
+              continue
+            fi
+            seen_ids[$id]=1
+
             h=$(sha256sum "$po" | awk '{print $1}')
             echo "${id} ${h}" >> "$new_hash_file"
 
@@ -95,9 +114,9 @@ jobs:
           done
 
           if [ "${{ inputs.tag }}" = "all" ]; then
-            for po in translate/*/zh_CN.po; do
+            for dir in "${dirs[@]}"; do
+              po="$dir/zh_CN.po"
               [ -f "$po" ] || continue
-              dir="$(dirname "$po")"
               id="$(basename "$dir")"
               if [ ! -f "dist/${id}.zip" ]; then
                 prefix=""
