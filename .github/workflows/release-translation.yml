@@ -72,9 +72,11 @@ jobs:
 
             if [ "$h" != "$old_h" ]; then
               echo "- ${id}" >> "$changed_list"
+              type_dir=""
               prefix=""
               for marker in plasmoids wallpapers kwin_effects kwin_scripts; do
                 if [ -f "$dir/$marker" ]; then
+                  type_dir="$marker"
                   case "$marker" in
                     plasmoids) prefix="plasma_applet_" ;;
                     wallpapers) prefix="plasma_wallpaper_" ;;
@@ -85,9 +87,15 @@ jobs:
                 fi
               done
               tmp="$(mktemp -d)"
-              mkdir -p "$tmp/contents/locale/zh_CN/LC_MESSAGES"
-              msgfmt -c -o "$tmp/contents/locale/zh_CN/LC_MESSAGES/${prefix}${id}.mo" "$po"
-              (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" contents)
+              if [ -n "$type_dir" ]; then
+                mkdir -p "$tmp/${type_dir}/${id}/contents/locale/zh_CN/LC_MESSAGES"
+                msgfmt -c -o "$tmp/${type_dir}/${id}/contents/locale/zh_CN/LC_MESSAGES/${prefix}${id}.mo" "$po"
+                (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" "${type_dir}")
+              else
+                mkdir -p "$tmp/contents/locale/zh_CN/LC_MESSAGES"
+                msgfmt -c -o "$tmp/contents/locale/zh_CN/LC_MESSAGES/${id}.mo" "$po"
+                (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" contents)
+              fi
               rm -rf "$tmp"
             else
               echo "- <mark>${id}</mark>" >> "$unchanged_list"
