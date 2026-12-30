@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: io.github.dscafati.lightdarktoggle\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Color Schemes"
+msgstr "配色方案"
+
+msgid "Light color scheme:"
+msgstr "浅色配色方案："
+
+msgid "Dark color scheme:"
+msgstr "深色配色方案："
+
+msgid "Panel Icon"
+msgstr "面板图标"
+
+msgid "Icon mode:"
+msgstr "图标模式："
+
+msgid "Show current status"
+msgstr "显示当前状态"
+
+msgid "Show target action"
+msgstr "显示点击后的动作"
+
+msgid "Show current status: the icon reflects the scheme that is active now.\nShow target action: the icon reflects what a click will switch to."
+msgstr "显示当前状态：图标反映当前生效的配色方案。\n显示点击后的动作：图标反映单击后将切换到的配色方案。"
+
+msgid "Light Color Scheme Icon:"
+msgstr "浅色配色方案图标："
+
+msgid "Choose an icon"
+msgstr "选择图标"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Dark Color Scheme Icon:"
+msgstr "深色配色方案图标："
+
+msgid "Icons come from your active icon theme and are recolored automatically. The defaults (weather-clear / weather-clear-night) are freedesktop-standard names available in nearly every theme."
+msgstr "图标来自当前启用的图标主题，并会自动重新着色。默认值（weather-clear / weather-clear-night）是 freedesktop 标准名称，几乎所有图标主题都包含。"
+
+msgid "Toggle Color Scheme"
+msgstr "切换配色方案"
+
+msgid "Light/Dark Color Scheme Toggle"
+msgstr "浅色/深色配色方案切换"
+
+msgid "Switch to Light Colors"
+msgstr "切换到浅色"
+
+msgid "Switch to Dark Colors"
+msgstr "切换到深色"
+
+msgid "Dark Colors Active"
+msgstr "当前为深色"
+
+msgid "Light Colors Active"
+msgstr "当前为浅色"
