@@ -1,0 +1,85 @@
+name: 创建发行版（翻译包）
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 标签
+        required: true
+        type: string
+      title:
+        description: 标题
+        required: true
+        type: string
+      note:
+        description: 说明
+        required: false
+        default: ''
+        type: string
+      target:
+        description: 目标
+        required: true
+        default: 'main'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target }}
+
+      - name: 检查标签
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ inputs.tag }}" >/dev/null 2>&1; then
+            echo "标签 ${{ inputs.tag }} 已存在"
+            exit 1
+          fi
+
+      - name: 安装 gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+
+      - name: 打包翻译
+        run: |
+          set -e
+          mkdir -p dist
+          for po in translate/*/zh_CN.po; do
+            [ -f "$po" ] || continue
+            id="$(basename "$(dirname "$po")")"
+            tmp="$(mktemp -d)"
+            mkdir -p "$tmp/contents/locale/zh_CN/LC_MESSAGES"
+            msgfmt -c -o "$tmp/contents/locale/zh_CN/LC_MESSAGES/${id}.mo" "$po"
+            (cd "$tmp" && zip -r -q "$GITHUB_WORKSPACE/dist/${id}.zip" contents)
+            rm -rf "$tmp"
+          done
+          ls -l dist
+
+      - name: 生成说明
+        run: |
+          {
+            if [ -n "${{ inputs.note }}" ]; then
+              echo "- ${{ inputs.note }}"
+              echo
+            fi
+            echo "包含插件："
+            for f in dist/*.zip; do
+              echo "- $(basename "$f" .zip)"
+            done
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: 创建发行版
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ inputs.tag }}" dist/*.zip \
+            --title "${{ inputs.title }}" \
+            --notes-file release-notes.md \
+            --target "${{ inputs.target }}"
